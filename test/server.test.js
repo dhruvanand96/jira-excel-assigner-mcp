@@ -19,7 +19,7 @@ test("server exposes Jira assignment tools", async () => {
     cwd: projectRoot,
     env: {
       ...process.env,
-      JIRA_BASE_URL: "https://lavelle.atlassian.net",
+      JIRA_BASE_URL: "https://your-domain.atlassian.net",
       JIRA_EMAIL: "test@example.com",
       JIRA_API_TOKEN: "test-token"
     }

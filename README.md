@@ -3,13 +3,13 @@
 This MCP server previews and assigns Jira Cloud issues from either:
 
 - an Excel workbook (`.xlsx`) containing Jira issue keys or Jira issue URLs
-- a Jira JQL string or Jira issue navigator URL, like the Lavelle URL you shared
+- a Jira JQL string or Jira issue navigator/filter URL
 
 Assignment tools default to `dryRun: true`, so the first run shows what would be assigned without changing Jira.
 
 ## MCP Functions
 
-This server exposes five MCP tools. Use the preview tools first when you want to inspect the target issue set without changing Jira. Assignment tools default to `dryRun: true`.
+This server exposes five MCP tools. Use the preview tools first when you want to inspect the target issue set without changing Jira.
 
 ### `find_jira_users`
 
@@ -19,7 +19,7 @@ Example:
 
 ```json
 {
-  "query": "bindushree.ext@lavellenetworks.com",
+  "query": "person@example.com",
   "maxResults": 5
 }
 ```
@@ -27,7 +27,7 @@ Example:
 Codex prompt example:
 
 ```text
-Use jira-excel-assigner to run find_jira_users with query "bindushree.ext@lavellenetworks.com" and maxResults 5
+Use jira-excel-assigner to run find_jira_users with query "person@example.com" and maxResults 5
 ```
 
 ### `preview_jira_issues_from_excel`
@@ -38,7 +38,7 @@ Example, preview only Bugs from an Excel file:
 
 ```json
 {
-  "filePath": "/Users/divine/Downloads/PR26_Dhruv-excel.xlsx",
+  "filePath": "/absolute/path/to/issues.xlsx",
   "issueColumn": "Issue key",
   "filterColumn": "Issue Type",
   "filterValue": "Bug"
@@ -60,7 +60,7 @@ Optional Excel inputs:
 Codex prompt example:
 
 ```text
-Use jira-excel-assigner to run preview_jira_issues_from_excel with filePath /Users/divine/Downloads/PR26_Dhruv-excel.xlsx, issueColumn "Issue key", filterColumn "Issue Type", filterValue "Bug"
+Use jira-excel-assigner to run preview_jira_issues_from_excel with filePath /absolute/path/to/issues.xlsx, issueColumn "Issue key", filterColumn "Issue Type", filterValue "Bug"
 ```
 
 ### `assign_jira_issues_from_excel`
@@ -71,11 +71,11 @@ Safe dry-run example:
 
 ```json
 {
-  "filePath": "/Users/divine/Downloads/PR26_Dhruv-excel.xlsx",
+  "filePath": "/absolute/path/to/issues.xlsx",
   "issueColumn": "Issue key",
   "filterColumn": "Issue Type",
   "filterValue": "Bug",
-  "assigneeAccountId": "712020:50c273de-5cd0-4685-8d8e-b92306850189",
+  "assigneeAccountId": "TARGET_ACCOUNT_ID",
   "dryRun": true
 }
 ```
@@ -84,11 +84,11 @@ Real assignment example:
 
 ```json
 {
-  "filePath": "/Users/divine/Downloads/PR26_Dhruv-excel.xlsx",
+  "filePath": "/absolute/path/to/issues.xlsx",
   "issueColumn": "Issue key",
   "filterColumn": "Issue Type",
   "filterValue": "Bug",
-  "assigneeAccountId": "712020:50c273de-5cd0-4685-8d8e-b92306850189",
+  "assigneeAccountId": "TARGET_ACCOUNT_ID",
   "dryRun": false,
   "continueOnError": true,
   "concurrency": 4
@@ -98,7 +98,7 @@ Real assignment example:
 Codex prompt example:
 
 ```text
-Use jira-excel-assigner to run assign_jira_issues_from_excel with filePath /Users/divine/Downloads/PR26_Dhruv-excel.xlsx, issueColumn "Issue key", filterColumn "Issue Type", filterValue "Bug", assigneeAccountId 712020:50c273de-5cd0-4685-8d8e-b92306850189, dryRun true
+Use jira-excel-assigner to run assign_jira_issues_from_excel with filePath /absolute/path/to/issues.xlsx, issueColumn "Issue key", filterColumn "Issue Type", filterValue "Bug", assigneeAccountId TARGET_ACCOUNT_ID, dryRun true
 ```
 
 ### `preview_jira_issues_from_jql`
@@ -118,7 +118,7 @@ Example with a Jira filter URL:
 
 ```json
 {
-  "jqlOrUrl": "https://lavelle.atlassian.net/issues?jql=assignee%20%3D%20712020%3A50c273de-5cd0-4685-8d8e-b92306850189%20AND%20statusCategory%20in%20%282%2C%204%29%20order%20by%20statusCategory%20DESC%2C%20updated%20DESC",
+  "jqlOrUrl": "https://your-domain.atlassian.net/issues?jql=assignee%20%3D%20TARGET_ACCOUNT_ID%20AND%20statusCategory%20in%20(2%2C%204)%20order%20by%20updated%20DESC",
   "maxIssues": 100
 }
 ```
@@ -126,7 +126,7 @@ Example with a Jira filter URL:
 Codex prompt example:
 
 ```text
-Use jira-excel-assigner to run preview_jira_issues_from_jql with jqlOrUrl "https://lavelle.atlassian.net/issues?jql=assignee%20%3D%20712020%3A50c273de-5cd0-4685-8d8e-b92306850189%20AND%20statusCategory%20in%20%282%2C%204%29%20order%20by%20statusCategory%20DESC%2C%20updated%20DESC" and maxIssues 100
+Use jira-excel-assigner to run preview_jira_issues_from_jql with jqlOrUrl "https://your-domain.atlassian.net/issues?jql=assignee%20%3D%20TARGET_ACCOUNT_ID%20AND%20statusCategory%20in%20(2%2C%204)%20order%20by%20updated%20DESC" and maxIssues 100
 ```
 
 ### `assign_jira_issues_from_jql`
@@ -137,8 +137,8 @@ Safe dry-run example:
 
 ```json
 {
-  "jqlOrUrl": "https://lavelle.atlassian.net/issues?jql=assignee%20%3D%20712020%3A50c273de-5cd0-4685-8d8e-b92306850189%20AND%20statusCategory%20in%20%282%2C%204%29%20order%20by%20statusCategory%20DESC%2C%20updated%20DESC",
-  "assigneeAccountId": "5f55da3310d187006f17910a",
+  "jqlOrUrl": "https://your-domain.atlassian.net/issues?jql=assignee%20%3D%20SOURCE_ACCOUNT_ID%20AND%20statusCategory%20in%20(2%2C%204)%20order%20by%20updated%20DESC",
+  "assigneeAccountId": "TARGET_ACCOUNT_ID",
   "dryRun": true
 }
 ```
@@ -147,8 +147,8 @@ Real assignment example:
 
 ```json
 {
-  "jqlOrUrl": "key in (PHX-1164, PHX-1095, PHX-1066, PHX-998, PHX-819)",
-  "assigneeAccountId": "5f55da3310d187006f17910a",
+  "jqlOrUrl": "key in (PROJ-101, PROJ-102, PROJ-103)",
+  "assigneeAccountId": "TARGET_ACCOUNT_ID",
   "dryRun": false,
   "continueOnError": true,
   "concurrency": 4
@@ -158,7 +158,7 @@ Real assignment example:
 Codex prompt example:
 
 ```text
-Use jira-excel-assigner to run assign_jira_issues_from_jql with jqlOrUrl "key in (PHX-1164, PHX-1095, PHX-1066, PHX-998, PHX-819)", assigneeAccountId 5f55da3310d187006f17910a, dryRun true
+Use jira-excel-assigner to run assign_jira_issues_from_jql with jqlOrUrl "key in (PROJ-101, PROJ-102, PROJ-103)", assigneeAccountId TARGET_ACCOUNT_ID, dryRun true
 ```
 
 ## Common Arguments
@@ -189,9 +189,9 @@ Example:
 
 ```text
 Issue Key
-OPS-123
-OPS-124
-https://lavelle.atlassian.net/browse/OPS-125
+PROJ-101
+PROJ-102
+https://your-domain.atlassian.net/browse/PROJ-103
 ```
 
 If your column has a different name, pass `issueColumn`.
@@ -209,8 +209,8 @@ npm install
 Create an Atlassian API token from your Atlassian account, then set:
 
 ```bash
-export JIRA_BASE_URL="https://lavelle.atlassian.net"
-export JIRA_EMAIL="you@example.com"
+export JIRA_BASE_URL="https://your-domain.atlassian.net"
+export JIRA_EMAIL="person@example.com"
 export JIRA_API_TOKEN="your_atlassian_api_token"
 ```
 
@@ -226,11 +226,11 @@ Use this server from an MCP client by pointing it at `src/server.js`:
     "jira-excel-assigner": {
       "command": "node",
       "args": [
-        "/Users/divine/Documents/code/jira-excel-assigner-mcp/src/server.js"
+        "/absolute/path/to/jira-excel-assigner-mcp/src/server.js"
       ],
       "env": {
-        "JIRA_BASE_URL": "https://lavelle.atlassian.net",
-        "JIRA_EMAIL": "you@example.com",
+        "JIRA_BASE_URL": "https://your-domain.atlassian.net",
+        "JIRA_EMAIL": "person@example.com",
         "JIRA_API_TOKEN": "your_atlassian_api_token"
       }
     }
@@ -238,7 +238,16 @@ Use this server from an MCP client by pointing it at `src/server.js`:
 }
 ```
 
-If your default `node` is older than Node 20, replace `"command": "node"` with the full path to a Node 20+ binary.
+For Codex `config.toml`, use:
+
+```toml
+[mcp_servers.jira-excel-assigner]
+command = "node"
+args = ["/absolute/path/to/jira-excel-assigner-mcp/src/server.js"]
+startup_timeout_sec = 60
+```
+
+If your default `node` is older than Node 20, replace `command` with the full path to a Node 20+ binary.
 
 ## Typical Flow
 
@@ -251,11 +260,26 @@ First find the target assignee account ID:
 }
 ```
 
-Then dry-run assignment from your Jira issue navigator URL:
+Then preview the assignment from Excel or a Jira filter URL.
+
+Excel dry-run:
 
 ```json
 {
-  "jqlOrUrl": "https://lavelle.atlassian.net/issues/?jql=assignee%20%3D%20currentUser()%20AND%20statusCategory%20in%20(2%2C%204)%20order%20by%20statusCategory%20DESC%2C%20updated%20DESC",
+  "filePath": "/absolute/path/to/issues.xlsx",
+  "issueColumn": "Issue Key",
+  "filterColumn": "Issue Type",
+  "filterValue": "Bug",
+  "assigneeAccountId": "TARGET_ACCOUNT_ID",
+  "dryRun": true
+}
+```
+
+Jira filter URL dry-run:
+
+```json
+{
+  "jqlOrUrl": "https://your-domain.atlassian.net/issues?jql=assignee%20%3D%20SOURCE_ACCOUNT_ID%20AND%20statusCategory%20in%20(2%2C%204)",
   "assigneeAccountId": "TARGET_ACCOUNT_ID",
   "dryRun": true
 }
@@ -269,44 +293,19 @@ When the dry-run output looks right, run the same call with:
 }
 ```
 
-For Excel assignment:
-
-```json
-{
-  "filePath": "/absolute/path/to/issues.xlsx",
-  "issueColumn": "Issue Key",
-  "filterColumn": "Issue Type",
-  "filterValue": "Bug",
-  "assigneeAccountId": "TARGET_ACCOUNT_ID",
-  "dryRun": true
-}
-```
-
-For Jira filter URL assignment, use `assign_jira_issues_from_jql` with a Jira issue navigator URL:
-
-```json
-{
-  "jqlOrUrl": "https://lavelle.atlassian.net/issues?jql=assignee%20%3D%20712020%3A50c273de-5cd0-4685-8d8e-b92306850189%20AND%20statusCategory%20in%20%282%2C%204%29%20order%20by%20statusCategory%20DESC%2C%20updated%20DESC",
-  "assigneeAccountId": "TARGET_ACCOUNT_ID",
-  "dryRun": true
-}
-```
-
-Use `preview_jira_issues_from_jql` first when you only want to see which issues the URL returns.
-
 ## Local Commands
 
 Run tests:
 
 ```bash
-cd /Users/divine/Documents/code/jira-excel-assigner-mcp
+cd /absolute/path/to/jira-excel-assigner-mcp
 npm test
 ```
 
 Start the MCP server manually:
 
 ```bash
-cd /Users/divine/Documents/code/jira-excel-assigner-mcp
+cd /absolute/path/to/jira-excel-assigner-mcp
 npm start
 ```
 
@@ -315,12 +314,8 @@ npm start
 ## Notes
 
 - Jira Cloud assignment requires the target assignee's `accountId`, not their display name.
-- The JQL URL you shared resolves to this JQL:
-
-```text
-assignee = currentUser() AND statusCategory in (2, 4) order by statusCategory DESC, updated DESC
-```
-
+- Use preview or dry-run calls before real assignment calls.
+- Do not commit `.env`; it should contain private Jira credentials and is ignored by `.gitignore`.
 - The implementation uses Jira Cloud REST API v3:
   - `PUT /rest/api/3/issue/{issueIdOrKey}/assignee`
   - `GET /rest/api/3/search/jql`
